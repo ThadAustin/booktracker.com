@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a18;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    #app {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: #1a1a18;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #888780;
+      margin-bottom: 1.75rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+
+    input[type="text"], select {
+      height: 38px;
+      border: 1px solid #d3d1c7;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 14px;
+      background: #fff;
+      color: #1a1a18;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: #888780;
+    }
+
+    #search { flex: 1; min-width: 180px; }
+
+    .add-btn {
+      background: #1a1a18;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 18px;
+      height: 38px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    .add-btn:hover { opacity: 0.82; }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+
+    .filters label {
+      font-size: 13px;
+      color: #888780;
+    }
+
+    .filters select { font-size: 13px; }
+
+    .count {
+      font-size: 13px;
+      color: #888780;
+      margin-bottom: 1rem;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .book-card {
+      background: #fff;
+      border: 1px solid #e5e3db;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .book-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a18;
+    }
+
+    .book-author {
+      font-size: 13px;
+      color: #888780;
+    }
+
+    .book-genre {
+      font-size: 12px;
+      color: #b4b2a9;
+      margin-top: 2px;
+    }
+
+    .book-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #f1efe8;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-weight: 500;
+    }
+
+    .pill-read    { background: #EAF3DE; color: #3B6D11; }
+    .pill-unread  { background: #FAEEDA; color: #854F0B; }
+    .pill-reading { background: #E6F1FB; color: #185FA5; }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      color: #b4b2a9;
+      padding: 0;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .delete-btn:hover { color: #E24B4A; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #888780;
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e5e3db;
+      padding: 1.5rem;
+      width: 360px;
+      max-width: 92vw;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .modal label {
+      font-size: 13px;
+      color: #888780;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .modal input[type="text"],
+    .modal select {
+      width: 100%;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .cancel-btn {
+      background: none;
+      border: 1px solid #d3d1c7;
+      border-radius: 8px;
+      padding: 0 16px;
+      height: 36px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #1a1a18;
+    }
+
+    .save-btn {
+      background: #1a1a18;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      height: 36px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .save-btn:hover { opacity: 0.82; }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 22px; }
+      .books-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <h1>My Library</h1>
+  <p class="subtitle">Track, sort, and organize your books</p>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search by title or author..." oninput="render()" />
+    <button class="add-btn" onclick="openModal()">+ Add book</button>
+  </div>
+
+  <div class="filters">
+    <label>Sort by:</label>
+    <select id="sort" onchange="render()">
+      <option value="title">Title</option>
+      <option value="author">Author</option>
+      <option value="genre">Genre</option>
+      <option value="status">Status</option>
+    </select>
+    <label style="margin-left:8px;">Status:</label>
+    <select id="filterStatus" onchange="render()">
+      <option value="all">All</option>
+      <option value="unread">Unread</option>
+      <option value="reading">Reading</option>
+      <option value="read">Read</option>
+    </select>
+    <label style="margin-left:8px;">Genre:</label>
+    <select id="filterGenre" onchange="render()">
+      <option value="all">All genres</option>
+    </select>
+  </div>
+
+  <div id="count" class="count"></div>
+  <div id="books" class="books-grid"></div>
+</div>
+
+<!-- Add Book Modal -->
+<div id="modal" class="modal-bg" style="display:none;">
+  <div class="modal">
+    <h2>Add a book</h2>
+    <div>
+      <label>Title *</label>
+      <input type="text" id="m-title" placeholder="e.g. Dune" />
+    </div>
+    <div>
+      <label>Author *</label>
+      <input type="text" id="m-author" placeholder="e.g. Frank Herbert" />
+    </div>
+    <div>
+      <label>Genre</label>
+      <input type="text" id="m-genre" placeholder="e.g. Sci-Fi" />
+    </div>
+    <div>
+      <label>Status</label>
+      <select id="m-status">
+        <option value="unread">Unread</option>
+        <option value="reading">Reading</option>
+        <option value="read">Read</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="save-btn" onclick="addBook()">Add book</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Load books from localStorage so they persist between sessions
+  let books = JSON.parse(localStorage.getItem('myLibraryBooks') || 'null') || [
+    { id: 1, title: "The Hitchhiker's Guide to the Galaxy", author: "Douglas Adams", genre: "Sci-Fi", status: "read" },
+    { id: 2, title: "Pride and Prejudice", author: "Jane Austen", genre: "Classic", status: "unread" },
+    { id: 3, title: "Atomic Habits", author: "James Clear", genre: "Self-Help", status: "reading" },
+  ];
+  let nextId = books.reduce((max, b) => Math.max(max, b.id), 0) + 1;
+
+  function save() {
+    localStorage.setItem('myLibraryBooks', JSON.stringify(books));
+  }
+
+  function statusPill(s) {
+    const map = {
+      read:    ['pill-read',    'Read'],
+      unread:  ['pill-unread',  'Unread'],
+      reading: ['pill-reading', 'Reading'],
+    };
+    const [cls, label] = map[s] || ['', s];
+    return `<span class="pill ${cls}">${label}</span>`;
+  }
+
+  function updateGenreFilter() {
+    const genres = [...new Set(books.map(b => b.genre).filter(Boolean))].sort();
+    const sel = document.getElementById('filterGenre');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="all">All genres</option>' +
+      genres.map(g => `<option value="${g}"${g === cur ? ' selected' : ''}>${g}</option>`).join('');
+  }
+
+  function render() {
+    updateGenreFilter();
+    const search      = document.getElementById('search').value.toLowerCase();
+    const sort        = document.getElementById('sort').value;
+    const fStatus     = document.getElementById('filterStatus').value;
+    const fGenre      = document.getElementById('filterGenre').value;
+
+    let list = books.filter(b => {
+      if (search && !b.title.toLowerCase().includes(search) && !b.author.toLowerCase().includes(search)) return false;
+      if (fStatus !== 'all' && b.status !== fStatus) return false;
+      if (fGenre  !== 'all' && b.genre  !== fGenre)  return false;
+      return true;
+    });
+
+    list.sort((a, b) => (a[sort] || '').localeCompare(b[sort] || ''));
+
+    document.getElementById('count').textContent =
+      `${list.length} book${list.length !== 1 ? 's' : ''}`;
+
+    const container = document.getElementById('books');
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty">No books found. Add one above!</div>';
+      return;
+    }
+
+    container.innerHTML = list.map(b => `
+      <div class="book-card">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        ${b.genre ? `<div class="book-genre">${b.genre}</div>` : ''}
+        <div class="book-footer">
+          ${statusPill(b.status)}
+          <button class="delete-btn" onclick="removeBook(${b.id})" title="Remove">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openModal() {
+    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('m-title').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+    ['m-title', 'm-author', 'm-genre'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('m-status').value = 'unread';
+  }
+
+  function addBook() {
+    const title  = document.getElementById('m-title').value.trim();
+    const author = document.getElementById('m-author').value.trim();
+    if (!title || !author) { alert('Please fill in title and author.'); return; }
+    books.push({
+      id: nextId++,
+      title,
+      author,
+      genre:  document.getElementById('m-genre').value.trim(),
+      status: document.getElementById('m-status').value,
+    });
+    save();
+    closeModal();
+    render();
+  }
+
+  function removeBook(id) {
+    books = books.filter(b => b.id !== id);
+    save();
+    render();
+  }
+
+  // Close modal when clicking outside
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  render();
+</script>
+</body>
+</html>
